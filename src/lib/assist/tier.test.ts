@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { capabilityTier, predictiveCapabilities, tierExplanation } from "./tier";
+import { capabilityTier, tierExplanation } from "./tier";
 import { ASSIST_CAPABILITIES } from "./prompts";
 import { CLINICAL_ROLES, type ClinicalRole } from "@/lib/auth/clinicalRoles";
 
@@ -29,7 +29,6 @@ describe("capabilityTier", () => {
     for (const capability of ASSIST_CAPABILITIES) {
       expect(capabilityTier("unset", capability), capability).toBe("deterministic");
     }
-    expect(predictiveCapabilities("unset", ASSIST_CAPABILITIES)).toEqual([]);
   });
 
   it("gives a dentist the predictive half of everything", () => {

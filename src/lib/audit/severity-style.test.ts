@@ -3,7 +3,6 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   SEVERITY_CHIP,
-  SEVERITY_CLASS,
   SEVERITY_RAIL,
   SEVERITY_SHAPE,
   STATUS_CLASS,
@@ -37,13 +36,6 @@ const STATUSES: OverallStatus[] = [
 ];
 
 describe("one severity ramp, shared", () => {
-  it("styles every severity the audit can emit", () => {
-    for (const s of SEVERITY_ORDER) {
-      expect(SEVERITY_CLASS[s], `no style for ${s}`).toBeTruthy();
-    }
-    expect(Object.keys(SEVERITY_CLASS).sort()).toEqual([...SEVERITY_ORDER].sort());
-  });
-
   it("styles every overall status", () => {
     for (const s of STATUSES) {
       expect(STATUS_CLASS[s], `no style for ${s}`).toBeTruthy();
@@ -56,7 +48,6 @@ describe("one severity ramp, shared", () => {
     // so a second presentation of the same vocabulary cannot quietly collapse two
     // levels that the first one distinguished.
     for (const [name, ramp] of [
-      ["SEVERITY_CLASS", SEVERITY_CLASS],
       ["SEVERITY_RAIL", SEVERITY_RAIL],
       ["SEVERITY_CHIP", SEVERITY_CHIP],
       ["SEVERITY_SHAPE", SEVERITY_SHAPE]
@@ -76,10 +67,9 @@ describe("one severity ramp, shared", () => {
       const src = readFileSync(path.join(process.cwd(), rel), "utf8");
       // ANY of the shared ramps counts. The guard's point is that the mapping
       // must not live in the component, not that there is only ever one
-      // presentation of it — the audit panel renders severity as a rail and a chip
-      // rather than a filled box, and both of those ramps are defined in
-      // lib/audit/types beside the original.
-      const RAMPS = ["SEVERITY_CLASS", "SEVERITY_RAIL", "SEVERITY_CHIP"];
+      // presentation of it — the audit panel renders severity as a rail and a
+      // chip, and both of those ramps are defined in lib/audit/types.
+      const RAMPS = ["SEVERITY_RAIL", "SEVERITY_CHIP"];
       expect(
         RAMPS.some((r) => src.includes(r)),
         `${rel} must import a shared severity ramp (one of ${RAMPS.join(", ")})`

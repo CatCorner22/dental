@@ -133,22 +133,6 @@ export interface AuditContext {
   clinicalRole?: ClinicalRole;
 }
 
-// One severity ramp, used by every surface that renders a finding.
-//
-// This existed twice — `SEVERITY_STYLES` in AuditPanel.tsx and `SEV_CLASS` in
-// Standardizer.tsx — and the two had drifted apart at S3 and S4. The SAME
-// finding rendered blue in the note builder and grey on the Standardize page,
-// which quietly told a clinician that an informational item was a different
-// KIND of item depending on which screen they happened to be looking at.
-// Severity is the app's core safety vocabulary; it cannot mean two things.
-export const SEVERITY_CLASS: Record<Severity, string> = {
-  S0: "border-severity-stop/30 bg-severity-stop-soft text-severity-stop-ink",
-  S1: "border-severity-required/30 bg-severity-required-soft text-severity-required-ink",
-  S2: "border-severity-review/40 bg-severity-review-soft text-severity-review-ink",
-  S3: "border-severity-style/30 bg-severity-style-soft text-severity-style-ink",
-  S4: "border-severity-info/30 bg-severity-info-soft text-severity-info-ink"
-};
-
 /**
  * The severity as a LEFT RAIL rather than a full tinted box.
  *

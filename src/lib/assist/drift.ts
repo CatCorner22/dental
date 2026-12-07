@@ -277,19 +277,14 @@ export function driftVerdict(window: DriftWindow): {
 // courts by MEASURING error with statistical sampling. This product's twist is
 // that nothing extracted is ever stored, so there is no corpus to sample after
 // the fact — and there does not need to be, because every extraction decision
-// already passes a human at the moment it exists. The measurements fall out of
+// already passes a human at the moment it exists. The measurement falls out of
 // counts the log already holds:
 //
 //   MACHINE PRECISION PROXY: per-fact refusal rate. What share of the model's
 //   proposals could not survive the deterministic verifier. Rising = the model
 //   (or a silent provider swap) is drifting toward fabrication.
 //
-//   HUMAN ACCEPTANCE: of the facts that DID survive the verifier, how many did
-//   a clinician actually add to a note. Falling = the surviving facts are
-//   technically grounded but clinically useless — a failure mode the verifier
-//   cannot see and the only person who can is the one clicking.
-//
-// Two numbers, two failure directions, no note content anywhere.
+// No note content anywhere.
 // ===========================================================================
 
 export interface ExtractionWindow {
@@ -300,15 +295,11 @@ export interface ExtractionWindow {
   questions: number;
   /** refused / (pinned + refused). The machine-precision proxy. */
   perFactRefusalRate: number;
-  /** Facts a human clicked into a note, from the count-only decision beacon. */
-  humanAccepted: number;
-  /** humanAccepted / factsPinned, capped at 1 — see the note in summarizeExtraction. */
-  acceptanceRate: number;
   /** Refusal code -> count, most frequent first. */
   byCode: { code: string; count: number }[];
 }
 
-export function summarizeExtraction(events: DriftEvent[], humanAccepted: number): ExtractionWindow {
+export function summarizeExtraction(events: DriftEvent[]): ExtractionWindow {
   let calls = 0;
   let pinned = 0;
   let refused = 0;
@@ -337,12 +328,6 @@ export function summarizeExtraction(events: DriftEvent[], humanAccepted: number)
     factsRefused: refused,
     questions,
     perFactRefusalRate: proposed === 0 ? 0 : Math.round((refused / proposed) * 1000) / 1000,
-    humanAccepted,
-    // Capped, and the cap is honesty rather than cosmetics: the beacon and the
-    // drift rows are written by different requests, so a window boundary can
-    // catch an acceptance whose pinning landed in the previous window. A rate
-    // over 1 would read as data corruption when it is only clock skew.
-    acceptanceRate: pinned === 0 ? 0 : Math.min(1, Math.round((humanAccepted / pinned) * 1000) / 1000),
     byCode: [...codes.entries()]
       .map(([code, count]) => ({ code, count }))
       .sort((a, b) => b.count - a.count || a.code.localeCompare(b.code))

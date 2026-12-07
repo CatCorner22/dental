@@ -66,14 +66,6 @@ const JUDGEMENT_SHAPED: ReadonlySet<AssistCapability> = new Set<AssistCapability
   "conflicts"
 ]);
 
-/** Every capability this role may reach through a model. */
-export function predictiveCapabilities(
-  role: ClinicalRole,
-  all: readonly AssistCapability[]
-): AssistCapability[] {
-  return all.filter((c) => capabilityTier(role, c) === "predictive");
-}
-
 /**
  * Why a capability came back deterministic, in words a person can act on.
  *

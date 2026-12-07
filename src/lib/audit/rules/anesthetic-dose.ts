@@ -82,22 +82,6 @@ export function milligramsFrom(volumeMl: number, concentrationPercent: number): 
   return volumeMl * concentrationPercent * 10;
 }
 
-/** Epinephrine mg from a volume and a 1:N ratio. 1:100,000 is 0.01 mg/mL. */
-export function epinephrineMg(volumeMl: number, ratioDenominator: number): number {
-  return (volumeMl * 1000) / ratioDenominator;
-}
-
-/**
- * The cardiac-patient epinephrine ceiling.
- *
- * 0.04 mg is the figure quoted for a patient with significant cardiovascular
- * disease; 0.2 mg is the healthy-patient figure. Only the higher one is
- * enforced here, because this rule cannot know the patient's cardiac status and
- * firing the 0.04 mg limit on every healthy adult would be the definition of
- * crying wolf.
- */
-export const EPINEPHRINE_MAX_MG = 0.2;
-
 interface DoseTotal {
   drug: string;
   mg: number;
@@ -111,12 +95,10 @@ interface DoseTotal {
  * ONLY facts that carry BOTH a volume and a concentration are counted. "2 carp
  * lido" with no percentage is un-computable — the writer did not say how strong
  * the solution was — and assuming the common 2% would be inventing a clinical
- * number. An un-computable dose contributes nothing and is reported separately
- * as a gap in the note, which is the honest handling.
+ * number. An un-computable dose contributes nothing, which is the honest handling.
  */
-function totalsByDrug(meds: MedicationFact[]): { totals: DoseTotal[]; uncomputable: MedicationFact[] } {
+function totalsByDrug(meds: MedicationFact[]): DoseTotal[] {
   const byDrug = new Map<string, DoseTotal>();
-  const uncomputable: MedicationFact[] = [];
 
   for (const med of meds) {
     if (!LIMIT_BY_DRUG.has(med.drug)) continue;
@@ -124,10 +106,7 @@ function totalsByDrug(meds: MedicationFact[]): { totals: DoseTotal[]; uncomputab
     // A planned or historical dose is not a dose given today.
     if (med.assertion.temporalityHint) continue;
 
-    if (med.volumeMl === undefined || med.concentrationPercent === undefined) {
-      uncomputable.push(med);
-      continue;
-    }
+    if (med.volumeMl === undefined || med.concentrationPercent === undefined) continue;
     const mg = milligramsFrom(med.volumeMl, med.concentrationPercent);
     const entry = byDrug.get(med.drug) ?? { drug: med.drug, mg: 0, working: [] };
     entry.mg += mg;
@@ -137,7 +116,7 @@ function totalsByDrug(meds: MedicationFact[]): { totals: DoseTotal[]; uncomputab
     byDrug.set(med.drug, entry);
   }
 
-  return { totals: [...byDrug.values()], uncomputable };
+  return [...byDrug.values()];
 }
 
 /** The documented weight, in kilograms, if the note states one. */
@@ -159,7 +138,7 @@ export function runAnaestheticDoseRule(text: string): AuditFinding[] {
 
   const measurements = facts.filter((f): f is MeasurementFact => f.kind === "measurement");
   const weightKg = documentedWeightKg(measurements);
-  const { totals, uncomputable } = totalsByDrug(meds);
+  const totals = totalsByDrug(meds);
   const findings: AuditFinding[] = [];
 
   for (const total of totals) {
@@ -202,8 +181,9 @@ export function runAnaestheticDoseRule(text: string): AuditFinding[] {
   //
   // A rule that cannot fire is worse than a missing rule: it appears in the
   // ruleset, it passes review, and everyone believes the ceiling is being
-  // watched. `epinephrineMg` and EPINEPHRINE_MAX_MG below are kept and tested
-  // so the arithmetic is ready when the extractor can supply the inputs.
+  // watched. The epinephrine arithmetic (1:N ratio to mg, and the 0.2 mg
+  // ceiling) was removed unused; recover it from commit 22f2685 when the
+  // extractor can supply the inputs.
 
   // AN INCOMPLETE DOSE IS SILENT, and that is a deliberate retreat from a
   // finding this rule used to raise.
@@ -218,9 +198,7 @@ export function runAnaestheticDoseRule(text: string): AuditFinding[] {
   // That is the worst kind of false positive: confidently wrong about a
   // complete note. Until the extractor can link a dose to a drug across a
   // clause boundary, the honest behaviour is to compute nothing and say
-  // nothing. `uncomputable` is kept because the count is a useful signal for
-  // where the extractor needs to improve, not for what the writer should fix.
-  void uncomputable;
+  // nothing.
 
   return findings;
 }

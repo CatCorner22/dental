@@ -141,25 +141,6 @@ export async function readLatestDraftBackup(draftId: string): Promise<DraftBacku
   }
 }
 
-/** List local snapshots newest-first (IndexedDB ring). */
-export async function listDraftBackups(draftId: string): Promise<DraftBackupSnapshot[]> {
-  const db = await openDb();
-  if (!db) {
-    const one = await readLatestDraftBackup(draftId);
-    return one ? [one] : [];
-  }
-  try {
-    const tx = db.transaction(STORE, "readonly");
-    const idx = tx.objectStore(STORE).index("byDraft");
-    const rows = (await idbRequest(idx.getAll(draftId))) as DraftBackupSnapshot[];
-    db.close();
-    return rows.sort((a, b) => b.seq - a.seq);
-  } catch {
-    db.close();
-    return [];
-  }
-}
-
 /** Clear all local mirrors for a draft after the server confirms a save. */
 export async function clearDraftBackup(draftId: string): Promise<void> {
   try {

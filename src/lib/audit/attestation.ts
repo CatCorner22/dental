@@ -25,6 +25,11 @@
 export const PHI_ATTESTATION_RULE =
   "State what the flagged text actually is, in at least four words (20 characters or more).";
 
+// The same substance bar, worded for attesting an audit finding rather than a
+// privacy stop, so the two dialogs can never disagree about what counts.
+export const ATTESTATION_RULE =
+  "State why the flagged text is correct as written, in at least four words (20 characters or more).";
+
 // Zero-width and format characters are NOT matched by \s, so a reason built
 // from them passed every check — 23 characters, 4 "words", 5 distinct — while
 // rendering as blank to every human who would ever read it. The attestation

@@ -260,7 +260,3 @@ export const LICENSE_SCOPE_MERMAID = {
   CERT --> G["RDH: local anesthesia .12 · N2O .06 · restorative/prosthetic .10"]
   CERT --> H["RDA: polish .04 · N2O monitor .05 · sealants .09 · radiographs .11 · expanded .10"]`
 } as const;
-
-export function scopeById(id: LicenseLevel): LicenseScope | undefined {
-  return LICENSE_SCOPES.find((s) => s.id === id);
-}

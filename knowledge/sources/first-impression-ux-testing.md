@@ -24,7 +24,7 @@ Landed go-live UX hardening (PR #89 cherry-pick) plus honesty / finish-line foll
 
 1. Hygienist + dentist-owned Assessment → summary matches Waiting for dentist, not required.
 2. `builderFinishLine({ filingAllowed: false, emailAllowed: true })` never says Ready.
-3. Dismiss feedback → remount after `markFeedbackNoticeUnseen()` → still closed.
+3. Dismiss feedback → remount → still closed.
 4. Transfer fetch reject / 403 → alert + disabled Transfer; never silent empty list.
 5. Submit-config network reject → “Could not reach…” copy; Submit still enabled after settle.
 

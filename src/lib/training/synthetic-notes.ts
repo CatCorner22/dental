@@ -1,7 +1,7 @@
 // SYNTHETIC TRAINING NOTES — one primary draft per persona agent.
 //
 // Fully de-identified. No real patient existed. Notes are written in the voice
-// of persona-agents.ts and tagged with documentation-risk / Curve Hero / staff-complaint
+// of src/test/fixtures/persona-agents.ts and tagged with documentation-risk / Curve Hero / staff-complaint
 // patterns from knowledge/sources/persona-training-corpus-research.md.
 //
 // expectedAuditRulePrefixes: prefixes that MUST fire under runTextAudit today.
@@ -11,8 +11,6 @@
 // These notes are for training and evaluation only. They must never be filed
 // as production clinical records, and the transformer must not invent facts
 // to "repair" them without clinician input.
-
-import { PERSONA_AGENTS } from "./persona-agents";
 
 export interface SyntheticTrainingNote {
   id: string;
@@ -270,16 +268,3 @@ export const SYNTHETIC_TRAINING_NOTES: readonly SyntheticTrainingNote[] = [
     requiredEvidence: ["new patient", "dentist", "findings", "consented"]
   }
 ] as const;
-
-export const SYNTHETIC_NOTE_BY_ID: ReadonlyMap<string, SyntheticTrainingNote> = new Map(
-  SYNTHETIC_TRAINING_NOTES.map((n) => [n.id, n])
-);
-
-/** Every persona must author exactly one primary note in the frozen corpus. */
-export function notesCoverAllPersonas(
-  notes: readonly SyntheticTrainingNote[] = SYNTHETIC_TRAINING_NOTES,
-  agents = PERSONA_AGENTS
-): boolean {
-  const covered = new Set(notes.map((n) => n.agentId));
-  return agents.every((a) => covered.has(a.id)) && notes.length === agents.length;
-}

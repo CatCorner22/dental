@@ -146,22 +146,6 @@ export function isValidToothId(id: string): boolean {
   return getTooth(id) !== undefined;
 }
 
-export function toSupernumerary(id: ToothId): ToothId | undefined {
-  const tooth = getTooth(id);
-  if (!tooth) return undefined;
-  if (tooth.dentition === "permanent") return String(Number(id) + 50);
-  if (tooth.dentition === "primary") return `${tooth.id}S`;
-  return undefined;
-}
-
-export function baseOfSupernumerary(id: ToothId): ToothId | undefined {
-  const tooth = getTooth(id);
-  if (!tooth) return undefined;
-  if (tooth.dentition === "supernumerary-permanent") return String(Number(id) - 50);
-  if (tooth.dentition === "supernumerary-primary") return tooth.id.slice(0, 1);
-  return undefined;
-}
-
 // Anterior teeth ordinarily take I (incisal); posterior teeth take O (occlusal).
 // B (buccal) is the posterior cheek-facing surface; F (facial/labial) the anterior one.
 export function allowedSurfaces(id: ToothId): Surface[] {

@@ -1,4 +1,4 @@
-import { and, desc, eq, gt, sql } from "drizzle-orm";
+import { and, eq, gt, sql } from "drizzle-orm";
 import type { Db } from "../client";
 import {
   pointsLedger,
@@ -236,13 +236,4 @@ export async function listRedemptions(db: Db, userId?: string): Promise<Redempti
       (a.status === "requested" ? 0 : 1) - (b.status === "requested" ? 0 : 1) ||
       b.createdAt.getTime() - a.createdAt.getTime()
   );
-}
-
-export async function recentLedger(db: Db, userId: string, limit = 20) {
-  return db
-    .select()
-    .from(pointsLedger)
-    .where(eq(pointsLedger.userId, userId))
-    .orderBy(desc(pointsLedger.createdAt), desc(pointsLedger.id))
-    .limit(limit);
 }

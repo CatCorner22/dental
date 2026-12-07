@@ -60,10 +60,6 @@ export interface EnrollmentProgress {
   region: UsaRegionId;
 }
 
-export function enrollmentStorageKey(username: string): string {
-  return `smile-notes.dictation-enroll.v1.${username}`;
-}
-
 export function canCompleteEnrollment(p: EnrollmentProgress): boolean {
   return (
     p.listenedMs >= ENROLLMENT_MIN_MS &&
@@ -78,55 +74,6 @@ export function enrollmentRemainingMs(listenedMs: number): number {
 
 export function enrollmentPercent(listenedMs: number): number {
   return Math.min(100, Math.round((listenedMs / ENROLLMENT_TARGET_MS) * 100));
-}
-
-export function readEnrollment(
-  username: string,
-  storage: Pick<Storage, "getItem"> | null = typeof localStorage !== "undefined" ? localStorage : null
-): EnrollmentRecord | null {
-  if (!storage || !username) return null;
-  try {
-    const raw = storage.getItem(enrollmentStorageKey(username));
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as Partial<EnrollmentRecord>;
-    if (parsed.version !== DICTATION_ENROLLMENT_VERSION) return null;
-    if (parsed.username !== username) return null;
-    if (typeof parsed.completedAt !== "string") return null;
-    if (typeof parsed.listenedMs !== "number" || parsed.listenedMs < ENROLLMENT_MIN_MS) return null;
-    if (typeof parsed.utterances !== "number" || parsed.utterances < ENROLLMENT_MIN_UTTERANCES) {
-      return null;
-    }
-    if (
-      typeof parsed.promptsCompleted !== "number" ||
-      parsed.promptsCompleted < ENROLLMENT_MIN_PROMPTS
-    ) {
-      return null;
-    }
-    if (typeof parsed.region !== "string") return null;
-    return parsed as EnrollmentRecord;
-  } catch {
-    return null;
-  }
-}
-
-export function writeEnrollment(
-  record: EnrollmentRecord,
-  storage: Pick<Storage, "setItem"> | null = typeof localStorage !== "undefined" ? localStorage : null
-): void {
-  if (!storage) return;
-  storage.setItem(enrollmentStorageKey(record.username), JSON.stringify(record));
-}
-
-export function clearEnrollment(
-  username: string,
-  storage: Pick<Storage, "removeItem"> | null = typeof localStorage !== "undefined" ? localStorage : null
-): void {
-  if (!storage || !username) return;
-  storage.removeItem(enrollmentStorageKey(username));
-}
-
-export function isDictationUnlocked(username: string): boolean {
-  return readEnrollment(username) !== null;
 }
 
 export function completeEnrollment(
@@ -144,6 +91,5 @@ export function completeEnrollment(
     utterances: progress.utterances,
     promptsCompleted: progress.promptsCompleted
   };
-  writeEnrollment(record);
   return record;
 }

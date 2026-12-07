@@ -16,7 +16,6 @@ import {
   ENROLLMENT_TARGET_MS,
   enrollmentPercent,
   enrollmentRemainingMs,
-  readEnrollment,
   type EnrollmentRecord
 } from "@/lib/dictation/enrollment";
 import { glossColloquialisms } from "@/lib/dictation/comprehension";
@@ -42,30 +41,6 @@ function formatMs(ms: number): string {
   const m = Math.floor(s / 60);
   const r = s % 60;
   return `${m}:${r.toString().padStart(2, "0")}`;
-}
-
-export function useDictationUnlock(username: string): {
-  unlocked: boolean;
-  record: EnrollmentRecord | null;
-  refresh: () => void;
-  markUnlocked: (record: EnrollmentRecord) => void;
-} {
-  const [record, setRecord] = useState<EnrollmentRecord | null>(null);
-
-  const refresh = useCallback(() => {
-    setRecord(username ? readEnrollment(username) : null);
-  }, [username]);
-
-  useEffect(() => {
-    refresh();
-  }, [refresh]);
-
-  return {
-    unlocked: record !== null,
-    record,
-    refresh,
-    markUnlocked: (r) => setRecord(r)
-  };
 }
 
 export function VoiceEnrollment({

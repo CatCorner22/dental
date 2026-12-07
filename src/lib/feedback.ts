@@ -18,13 +18,6 @@ export const FEEDBACK_EMAIL: string =
 /** Whether a feedback address is configured; false hides the affordance. */
 export const FEEDBACK_CONFIGURED = FEEDBACK_EMAIL.length > 0;
 
-export const FEEDBACK_REASONS = [
-  "support",
-  "upgrade requests",
-  "ideas and suggestions",
-  "to report bugs"
-] as const;
-
 // A prefilled subject means the developer can sort an inbox without opening
 // anything; the body is left empty so the writer starts where the cursor is.
 // Returns null when unconfigured, so a caller cannot build `mailto:?subject=…`

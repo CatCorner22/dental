@@ -76,13 +76,3 @@ export function Character({
     />
   );
 }
-
-/** Sparkle beside her line — the pairing used on the dashboard. */
-export function SparkleSays({ line, size = "md" }: { line: string; size?: keyof typeof SIZES }) {
-  return (
-    <div className="flex items-center gap-3">
-      <Character id="sparkle" size={size} />
-      <p className="text-sm text-slate-600">{line}</p>
-    </div>
-  );
-}

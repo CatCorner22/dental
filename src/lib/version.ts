@@ -263,4 +263,9 @@
 //          frozen into the submitted report, so a reader comparing an old filed
 //          note with a new one will see the difference and is entitled to know
 //          it was typography rather than a changed rule.
-export const RULESET_VERSION = "2.25.2";
+// 2.25.3 — toSupernumerary and baseOfSupernumerary left vocab/teeth.ts. No
+//          code outside their own test called them; the tooth table still
+//          derives every supernumerary designation inline. No tooth id, rule
+//          or audit output changed. A patch, because the guard greps for any
+//          diff under src/lib/vocab/.
+export const RULESET_VERSION = "2.25.3";

@@ -266,4 +266,7 @@
 // 2.25.3 — Dead code removed from the anaesthetic dose rule: the unused
 //          epinephrineMg / EPINEPHRINE_MAX_MG helpers and the discarded
 //          `uncomputable` list. No rule, threshold, message or finding changes.
-export const RULESET_VERSION = "2.25.3";
+// 2.25.4 — Dead code removed from the shorthand table: the unused
+//          SHORTHAND_BY_ID map. No expansion, flag, rule, threshold or finding
+//          changes; the guard requires a bump for any diff under src/lib/vocab/.
+export const RULESET_VERSION = "2.25.4";

@@ -269,4 +269,9 @@
 // 2.25.4 — Dead code removed from the shorthand table: the unused
 //          SHORTHAND_BY_ID map. No expansion, flag, rule, threshold or finding
 //          changes; the guard requires a bump for any diff under src/lib/vocab/.
-export const RULESET_VERSION = "2.25.4";
+// 2.25.5 — toSupernumerary and baseOfSupernumerary left vocab/teeth.ts. No
+//          code outside their own test called them; the tooth table still
+//          derives every supernumerary designation inline. No tooth id, rule
+//          or audit output changed. A patch, because the guard greps for any
+//          diff under src/lib/vocab/.
+export const RULESET_VERSION = "2.25.5";

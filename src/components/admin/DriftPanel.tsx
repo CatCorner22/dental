@@ -53,16 +53,9 @@ const CODE_LABEL: Record<string, string> = {
   "output-degenerate": "Returned an empty note, a code fence, or chat preamble"
 };
 
-export function DriftPanel({
-  events,
-  factAcceptances = 0
-}: {
-  events: DriftEvent[];
-  /** Count of assist.fact-decision accepted rows in the same window. */
-  factAcceptances?: number;
-}) {
+export function DriftPanel({ events }: { events: DriftEvent[] }) {
   const window = summarize(events);
-  const extraction = summarizeExtraction(events, factAcceptances);
+  const extraction = summarizeExtraction(events);
   const answered = window.accepted + window.refused;
   const verdict = driftVerdict(window);
   const style = LEVEL_STYLE[verdict.level];
@@ -154,13 +147,10 @@ export function DriftPanel({
       )}
 
       {extraction.calls > 0 && (
-        /* THE TWO NUMBERS WITH TWO FAILURE DIRECTIONS. Per-fact refusal rate is
-           the machine-precision proxy: what share of the model's proposals
-           could not survive the deterministic verifier — rising means the model
-           or a silent provider swap is drifting toward fabrication. Acceptance
-           is the human half: of the facts that DID survive, how many a
-           clinician actually used — falling means the survivors are technically
-           grounded but clinically useless, a failure the verifier cannot see. */
+        /* Per-fact refusal rate is the machine-precision proxy: what share of
+           the model's proposals could not survive the deterministic verifier —
+           rising means the model or a silent provider swap is drifting toward
+           fabrication. */
         <div>
           <h3 className="mb-1.5 text-sm font-semibold text-slate-800">
             Evidence-pinned extraction
@@ -169,13 +159,7 @@ export function DriftPanel({
             {extraction.calls} extraction {extraction.calls === 1 ? "call" : "calls"}:{" "}
             {extraction.factsPinned} facts pinned to evidence, {extraction.factsRefused} refused by
             the deterministic check ({pct(extraction.perFactRefusalRate)} of proposals),{" "}
-            {extraction.questions} demoted to questions.{" "}
-            {extraction.factsPinned > 0 && (
-              <>
-                Clinicians added {extraction.humanAccepted} of the pinned facts to notes (
-                {pct(extraction.acceptanceRate)}).
-              </>
-            )}
+            {extraction.questions} demoted to questions.
           </p>
           {extraction.byCode.length > 0 && (
             <ul className="space-y-1">

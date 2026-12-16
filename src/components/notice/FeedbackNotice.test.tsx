@@ -38,8 +38,8 @@ describe("FeedbackNotice — once per browser (first impression)", () => {
     expect(here.getAttribute("href")).toContain(`mailto:${CONFIGURED}`);
   });
 
-  it("stays closed after Not now — and login re-arm is a no-op", async () => {
-    const { FeedbackNotice, markFeedbackNoticeUnseen } = await load(CONFIGURED);
+  it("stays closed after Not now, across a remount", async () => {
+    const { FeedbackNotice } = await load(CONFIGURED);
     const { unmount } = render(<FeedbackNotice enabled />);
     const notNow = await screen.findByRole("button", { name: /not now/i });
     await act(async () => {
@@ -49,9 +49,6 @@ describe("FeedbackNotice — once per browser (first impression)", () => {
     unmount();
 
     // Former bug: every sign-in cleared sessionStorage and re-armed the modal.
-    markFeedbackNoticeUnseen();
-    expect(localStorage.getItem(SEEN_KEY)).toBe("1");
-
     render(<FeedbackNotice enabled />);
     await act(async () => {});
     expect(screen.queryByRole("heading", { name: /feedback shapes/i })).toBeNull();

@@ -52,7 +52,7 @@ the only artifact that exists downstream of speech is the text the writer watche
 - Prompts: USA regional colloquialisms (`regional.ts`) + dental spoken forms.
 - Recognition boost: optional `SpeechGrammarList` / JSGF from those phrases (best-effort).
 - Unlock thresholds (frozen): ≥3 minutes listening, ≥12 final utterances, ≥8 prompts covered.
-- Persistence: `localStorage` key `smile-notes.dictation-enroll.v1.${username}` only.
+- Persistence: the `users` row (`dictationEnrolledAt`, `dictationRegion`), written by `/api/me/dictation`.
 
 ## What Phase 2 requires before it ships
 

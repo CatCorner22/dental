@@ -37,11 +37,6 @@ import { CLEAN_CORPUS, type CleanNote, type Hazard } from "./clean-corpus";
  * S0 blocks copy, download, and email; S1 additionally blocks email. S2 says
  * "worth a look before you file" and blocks nothing on the builder path, so it
  * is measured as advisory noise rather than as a false stop.
- *
- * One caveat worth carrying: standardize/resolution.ts treats S2 as blocking on
- * the standardizer path. A bare-name S2 is therefore non-blocking in one surface
- * and blocking in another. This harness measures the builder's gate; if that
- * divergence persists, advisory noise matters more than the ceiling implies.
  */
 const BLOCKING: readonly Severity[] = ["S0", "S1"];
 

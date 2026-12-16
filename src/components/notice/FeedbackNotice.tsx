@@ -10,11 +10,6 @@ import { FEEDBACK_CONFIGURED, FEEDBACK_EMAIL, feedbackMailto } from "@/lib/feedb
 // available without forcing it every shift change.
 const SEEN_KEY = "dnb.feedback.seen.v1";
 
-/** No-op retained so LoginForm's call site stays stable across deploys. */
-export function markFeedbackNoticeUnseen(): void {
-  // Intentionally empty: re-arming every login fought chairside first paint.
-}
-
 export function FeedbackNotice({ enabled }: { enabled: boolean }) {
   // Starts closed and opens from an effect: localStorage does not exist
   // during SSR, so deciding this at render time would produce markup the

@@ -263,4 +263,7 @@
 //          frozen into the submitted report, so a reader comparing an old filed
 //          note with a new one will see the difference and is entitled to know
 //          it was typography rather than a changed rule.
-export const RULESET_VERSION = "2.25.2";
+// 2.25.3 — Dead code removed from the anaesthetic dose rule: the unused
+//          epinephrineMg / EPINEPHRINE_MAX_MG helpers and the discarded
+//          `uncomputable` list. No rule, threshold, message or finding changes.
+export const RULESET_VERSION = "2.25.3";

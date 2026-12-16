@@ -12,7 +12,7 @@ import {
   statusLabel
 } from "@/lib/audit/types";
 import { useState } from "react";
-import { ATTESTATION_RULE } from "@/lib/standardize/resolution";
+import { ATTESTATION_RULE } from "@/lib/audit/attestation";
 import {
   composeFindingAttestation,
   displayReasonCode,
@@ -26,9 +26,9 @@ import { daySeed, sparkleLine } from "@/lib/stats/sparkle";
 
 
 /**
- * The identity of a finding across re-audits. Same shape resolution.ts uses,
- * and for the same reason: "required.missing" carries no matched text, so
- * without the field every one of a note's thirteen would be the same row.
+ * The identity of a finding across re-audits. The field is part of it because
+ * "required.missing" carries no matched text, so without the field every one
+ * of a note's thirteen would be the same row.
  */
 export function findingKey(f: AuditFinding): string {
   const field = f.fieldRef ? `${f.fieldRef.moduleId}.${f.fieldRef.fieldId}` : "";

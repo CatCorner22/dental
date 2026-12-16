@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  LICENSE_SCOPE_MERMAID,
-  LICENSE_SCOPES,
-  scopeById
-} from "./license-scope";
+import { LICENSE_SCOPE_MERMAID, LICENSE_SCOPES } from "./license-scope";
 
 describe("TN license scope corpus", () => {
   it("covers dentist, hygienist, RDA, and practical DA", () => {
@@ -22,9 +18,9 @@ describe("TN license scope corpus", () => {
   });
 
   it("reserves diagnosis to the dentist and scaling among auxiliaries to hygienists", () => {
-    const dds = scopeById("dentist")!;
-    const rdh = scopeById("dental-hygienist")!;
-    const rda = scopeById("registered-dental-assistant")!;
+    const dds = LICENSE_SCOPES.find((s) => s.id === "dentist")!;
+    const rdh = LICENSE_SCOPES.find((s) => s.id === "dental-hygienist")!;
+    const rda = LICENSE_SCOPES.find((s) => s.id === "registered-dental-assistant")!;
 
     expect(dds.may.some((i) => /diagnos/i.test(i.text))).toBe(true);
     expect(rdh.mayNot.some((i) => /diagnos/i.test(i.text))).toBe(true);
@@ -42,7 +38,7 @@ describe("TN license scope corpus", () => {
   });
 
   it("hygienist local anesthesia requires direct supervision and certification citations", () => {
-    const rdh = scopeById("dental-hygienist")!;
+    const rdh = LICENSE_SCOPES.find((s) => s.id === "dental-hygienist")!;
     const la = rdh.withCertification.find((i) => /local anesthesia/i.test(i.text));
     expect(la).toBeDefined();
     expect(la!.citations.join(" ")).toMatch(/0460-03-\.12|0460-03-\.09/);

@@ -34,29 +34,6 @@ export type FileSubmissionResult =
   | { filed: false } // already submitted, or the draft changed since the caller read it
   | { filed: true; submissionId: number; ticket: string; version: number };
 
-// Reserve a ticket row first (empty frozen text), so the serial id is known
-// before the stamp is composed. Retained for tests and non-atomic callers;
-// the submit route uses fileSubmissionAtomic below.
-export async function insertSubmissionShell(
-  db: Db,
-  row: SubmissionShellFields
-): Promise<SubmissionRow> {
-  const [created] = await db
-    .insert(submissions)
-    .values({ ...row, noteMarkdown: "", auditReport: "" })
-    .returning();
-  return created;
-}
-
-export async function finalizeSubmission(
-  db: Db,
-  id: number,
-  noteMarkdown: string,
-  auditReport: string
-): Promise<void> {
-  await db.update(submissions).set({ noteMarkdown, auditReport }).where(eq(submissions.id, id));
-}
-
 // File a submission ATOMICALLY: claim the draft, reserve the ticket row, and
 // write the frozen note + audit report — all in ONE transaction. Either a
 // complete, consistent ticket exists and the draft reads "submitted", or

@@ -13,7 +13,7 @@ import {
 } from "./repo/offices";
 import { insertUser } from "./repo/users";
 import { insertDraft } from "./repo/drafts";
-import { insertSubmissionShell, listAllSubmissions } from "./repo/submissions";
+import { fileSubmissionAtomic, listAllSubmissions } from "./repo/submissions";
 import { composeStamp } from "@/lib/tickets/stamp";
 import { composeNote, composeNoteText } from "@/lib/compose/composeNote";
 import { activeModules } from "@/lib/modules";
@@ -157,18 +157,25 @@ describe("the frozen office name is history, not a live lookup", () => {
     // Filed at Executive Park, with the name resolved and frozen at file time.
     const officeName = await officeNameFor(db, "exec-park");
     expect(officeName).toBe("Executive Park");
-    const filed = await insertSubmissionShell(db, {
-      draftId: d.id,
-      submittedById: u.id,
-      submittedByName: "Office User (officeuser)",
-      submittedAtEt: "2026-08-03 09:00 EDT",
-      filename: "note",
-      format: "md",
-      ruleVersion: "2.0.0",
-      auditStatus: "READY FOR CLINICIAN REVIEW",
-      officeId: "exec-park",
-      officeName
-    });
+    const filed = await fileSubmissionAtomic(
+      db,
+      {
+        draftId: d.id,
+        submittedById: u.id,
+        submittedByName: "Office User (officeuser)",
+        submittedAtEt: "2026-08-03 09:00 EDT",
+        filename: "note",
+        format: "md",
+        ruleVersion: "2.0.0",
+        auditStatus: "READY FOR CLINICIAN REVIEW",
+        officeId: "exec-park",
+        officeName
+      },
+      d.version,
+      new Date(),
+      () => ({ note: "frozen", audit: "audit" })
+    );
+    if (!filed.filed) throw new Error("filing refused");
 
     // The practice renames it and then closes it entirely.
     await db
@@ -177,7 +184,7 @@ describe("the frozen office name is history, not a live lookup", () => {
       .where(eq(offices.id, "exec-park"));
 
     const rows = await listAllSubmissions(db, { limit: 50, offset: 0 });
-    const mine = rows.find((r) => r.id === filed.id);
+    const mine = rows.find((r) => r.id === filed.submissionId);
     expect(mine?.officeName).toBe("Executive Park");
     expect(mine?.officeName).not.toContain("West Wing");
   });

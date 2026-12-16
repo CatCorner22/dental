@@ -1,4 +1,4 @@
-import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 
 // A reset link is a bearer credential: whoever holds it can take over the
 // account. So it is treated like a password, not like an id.
@@ -21,16 +21,6 @@ export function generateResetToken(): string {
 
 export function hashResetToken(token: string): string {
   return createHash("sha256").update(token, "utf8").digest("hex");
-}
-
-// Constant-time compare for hex digests of equal length. The lookup is by hash
-// so this is belt-and-braces, but comparing secrets with === is the kind of
-// habit that eventually matters.
-export function resetTokenMatches(presented: string, storedHash: string): boolean {
-  const a = Buffer.from(hashResetToken(presented), "hex");
-  const b = Buffer.from(storedHash, "hex");
-  if (a.length !== b.length || a.length === 0) return false;
-  return timingSafeEqual(a, b);
 }
 
 export function resetTokenExpiry(now: Date): Date {

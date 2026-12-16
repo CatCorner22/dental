@@ -274,4 +274,8 @@
 //          derives every supernumerary designation inline. No tooth id, rule
 //          or audit output changed. A patch, because the guard greps for any
 //          diff under src/lib/vocab/.
-export const RULESET_VERSION = "2.25.5";
+// 2.25.6 — UNIT_LABELS and formatMeasurement left vocab/units.ts. Nothing
+//          imported either export, so they could drift from ALL_UNITS. ALL_UNITS
+//          stays. No rule, unit or audit output changes. A patch, because the
+//          guard greps for any diff under src/lib/vocab/.
+export const RULESET_VERSION = "2.25.6";

@@ -318,10 +318,3 @@ export function getDb(): Promise<Db> {
   }
   return slot.bootstrap;
 }
-
-// For tests: inject a ready db and skip env bootstrap.
-export function __setDbForTests(db: Db | null): void {
-  slot.bootstrap = db ? Promise.resolve(db) : null;
-  slot.lastFailure = null;
-  slot.lastFailureAt = 0;
-}

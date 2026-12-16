@@ -4,11 +4,8 @@ import {
   assertPersonaCorpusShape,
   PERSONA_AGENTS,
   PERSONA_BY_ID
-} from "./persona-agents";
-import {
-  notesCoverAllPersonas,
-  SYNTHETIC_TRAINING_NOTES
-} from "./synthetic-notes";
+} from "@/test/fixtures/persona-agents";
+import { SYNTHETIC_TRAINING_NOTES } from "./synthetic-notes";
 
 // Honesty tests for the persona training corpus: the ten agents span the
 // requested demographic/cognitive ranges, every agent authors a note, and
@@ -57,8 +54,9 @@ describe("persona agents", () => {
 
 describe("synthetic training notes", () => {
   it("covers every persona with exactly one primary note", () => {
-    expect(notesCoverAllPersonas()).toBe(true);
-    expect(SYNTHETIC_TRAINING_NOTES).toHaveLength(10);
+    const authors = SYNTHETIC_TRAINING_NOTES.map((n) => n.agentId);
+    expect(new Set(authors)).toEqual(new Set(PERSONA_AGENTS.map((a) => a.id)));
+    expect(SYNTHETIC_TRAINING_NOTES).toHaveLength(PERSONA_AGENTS.length);
   });
 
   it("every planted audit prefix actually fires", () => {

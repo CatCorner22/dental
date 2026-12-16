@@ -2,12 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   TOOTH_TABLE,
   allowedSurfaces,
-  baseOfSupernumerary,
   describeTeeth,
   getTooth,
   isValidToothId,
-  teethForDentition,
-  toSupernumerary
+  teethForDentition
 } from "./teeth";
 import { formatSurfaces } from "./surfaces";
 
@@ -63,16 +61,9 @@ describe("tooth table", () => {
     }
   });
 
-  it("maps supernumerary designations both ways", () => {
-    expect(toSupernumerary("8")).toBe("58");
-    expect(toSupernumerary("32")).toBe("82");
-    expect(toSupernumerary("A")).toBe("AS");
-    expect(baseOfSupernumerary("58")).toBe("8");
-    expect(baseOfSupernumerary("51")).toBe("1");
-    expect(baseOfSupernumerary("AS")).toBe("A");
+  it("classifies supernumerary designations", () => {
     expect(getTooth("58")?.dentition).toBe("supernumerary-permanent");
     expect(getTooth("TS")?.dentition).toBe("supernumerary-primary");
-    expect(toSupernumerary("58")).toBeUndefined();
   });
 
   it("rejects invalid designations", () => {

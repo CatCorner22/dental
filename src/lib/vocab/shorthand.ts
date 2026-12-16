@@ -663,10 +663,6 @@ export const SHORTHAND: Shorthand[] = [
   }
 ];
 
-export const SHORTHAND_BY_ID: ReadonlyMap<string, Shorthand> = new Map(
-  SHORTHAND.map((s) => [s.id, s])
-);
-
 // Ids in BANNED_ABBREVIATIONS that this table now OWNS.
 //
 // The two tables overlap because they were written under different policies.

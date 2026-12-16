@@ -263,9 +263,15 @@
 //          frozen into the submitted report, so a reader comparing an old filed
 //          note with a new one will see the difference and is entitled to know
 //          it was typography rather than a changed rule.
-// 2.25.3 — toSupernumerary and baseOfSupernumerary left vocab/teeth.ts. No
+// 2.25.3 — Dead code removed from the anaesthetic dose rule: the unused
+//          epinephrineMg / EPINEPHRINE_MAX_MG helpers and the discarded
+//          `uncomputable` list. No rule, threshold, message or finding changes.
+// 2.25.4 — Dead code removed from the shorthand table: the unused
+//          SHORTHAND_BY_ID map. No expansion, flag, rule, threshold or finding
+//          changes; the guard requires a bump for any diff under src/lib/vocab/.
+// 2.25.5 — toSupernumerary and baseOfSupernumerary left vocab/teeth.ts. No
 //          code outside their own test called them; the tooth table still
 //          derives every supernumerary designation inline. No tooth id, rule
 //          or audit output changed. A patch, because the guard greps for any
 //          diff under src/lib/vocab/.
-export const RULESET_VERSION = "2.25.3";
+export const RULESET_VERSION = "2.25.5";

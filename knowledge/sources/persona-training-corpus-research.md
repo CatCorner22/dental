@@ -86,7 +86,7 @@ sparse habit.
 
 | Artifact | Role |
 |---|---|
-| `src/lib/training/persona-agents.ts` | Ten frozen persona definitions (IQ 85–140, age 22–85, openness spectrum) |
+| `src/test/fixtures/persona-agents.ts` | Ten frozen persona definitions (IQ 85–140, age 22–85, openness spectrum); test fixture only, not shipped in the app |
 | `src/lib/training/synthetic-notes.ts` | One primary synthetic note per agent + eval tags |
 | Existing `completeness.*`, `justify.*`, `vague.*`, `medsafe.*`, `residue.*` | Deterministic catches where the note's wording matches a rule trigger |
 | Byte / ByteStar canaries | Semantic defect tags guide future coach/eval cases without training on filed notes |

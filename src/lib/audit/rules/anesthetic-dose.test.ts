@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   ANAESTHETIC_LIMITS,
-  epinephrineMg,
   milligramsFrom,
   runAnaestheticDoseRule
 } from "./anesthetic-dose";
@@ -16,11 +15,6 @@ describe("the conversions this rule rests on", () => {
     expect(milligramsFrom(1.8, 2)).toBeCloseTo(36);
     expect(milligramsFrom(1.8, 4)).toBeCloseTo(72);
     expect(milligramsFrom(3.6, 2)).toBeCloseTo(72);
-  });
-
-  it("reads a 1:N epinephrine ratio", () => {
-    expect(epinephrineMg(1.8, 100000)).toBeCloseTo(0.018);
-    expect(epinephrineMg(1.8, 50000)).toBeCloseTo(0.036);
   });
 });
 

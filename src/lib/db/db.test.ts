@@ -32,9 +32,7 @@ import {
 } from "./repo/drafts";
 import {
   fileSubmissionAtomic,
-  finalizeSubmission,
   getSubmission,
-  insertSubmissionShell,
   statRowsForUser,
   submissionCountByUser,
   listAllSubmissions
@@ -653,29 +651,48 @@ describe("db layer (PGlite)", () => {
   it("mints sequential ticket numbers and freezes submission text", async () => {
     const u = await freshUser("fay");
     const d = await insertDraft(db, { id: crypto.randomUUID(), ownerId: u.id, noteState: note });
-    const s1 = await insertSubmissionShell(db, {
-      draftId: d.id,
-      submittedById: u.id,
-      submittedByName: "Fay (fay)",
-      submittedAtEt: "2026-08-02 10:00 EDT",
-      filename: "note-a",
-      format: "md",
-      ruleVersion: "2.0.0",
-      auditStatus: "AUDIT PASS — CLINICIAN REVIEW STILL REQUIRED"
-    });
-    expect(formatTicket(s1.id)).toBe("DN-000001");
-    await finalizeSubmission(db, s1.id, "# frozen note", "# frozen audit");
-    const s2 = await insertSubmissionShell(db, {
-      draftId: d.id,
-      submittedById: u.id,
-      submittedByName: "Fay (fay)",
-      submittedAtEt: "2026-08-02 10:05 EDT",
-      filename: "note-b",
-      format: "md",
-      ruleVersion: "2.0.0",
-      auditStatus: "READY FOR CLINICIAN REVIEW"
-    });
-    expect(formatTicket(s2.id)).toBe("DN-000002");
+    const s1 = await fileSubmissionAtomic(
+      db,
+      {
+        draftId: d.id,
+        submittedById: u.id,
+        submittedByName: "Fay (fay)",
+        submittedAtEt: "2026-08-02 10:00 EDT",
+        filename: "note-a",
+        format: "md",
+        ruleVersion: "2.0.0",
+        auditStatus: "AUDIT PASS — CLINICIAN REVIEW STILL REQUIRED"
+      },
+      d.version,
+      new Date(),
+      () => ({ note: "# frozen note", audit: "# frozen audit" })
+    );
+    if (!s1.filed) throw new Error("first filing refused");
+    expect(s1.ticket).toBe("DN-000001");
+    expect(formatTicket(s1.submissionId)).toBe("DN-000001");
+    const row1 = await getSubmission(db, s1.submissionId);
+    expect(row1?.noteMarkdown).toBe("# frozen note");
+    expect(row1?.auditReport).toBe("# frozen audit");
+    // An edit reopens the draft, so it may be filed again.
+    const reopened = await updateDraftChecked(db, d.id, s1.version, { status: "ready" }, new Date());
+    const s2 = await fileSubmissionAtomic(
+      db,
+      {
+        draftId: d.id,
+        submittedById: u.id,
+        submittedByName: "Fay (fay)",
+        submittedAtEt: "2026-08-02 10:05 EDT",
+        filename: "note-b",
+        format: "md",
+        ruleVersion: "2.0.0",
+        auditStatus: "READY FOR CLINICIAN REVIEW"
+      },
+      reopened!.version,
+      new Date(),
+      () => ({ note: "# frozen note b", audit: "# frozen audit b" })
+    );
+    if (!s2.filed) throw new Error("second filing refused");
+    expect(s2.ticket).toBe("DN-000002");
     expect(await draftSubmissionCount(db, d.id)).toBe(2);
     const stats = await statRowsForUser(db, u.id);
     expect(stats).toHaveLength(2);
@@ -764,16 +781,22 @@ describe("db layer (PGlite)", () => {
     const u = await freshUser("mona");
     const v = await freshUser("nate");
     const d = await insertDraft(db, { id: crypto.randomUUID(), ownerId: u.id, noteState: note });
-    await insertSubmissionShell(db, {
-      draftId: d.id,
-      submittedById: u.id,
-      submittedByName: "Mona (mona)",
-      submittedAtEt: "2026-08-02 10:00 EDT",
-      filename: "note",
-      format: "md",
-      ruleVersion: "2.0.0",
-      auditStatus: "READY FOR CLINICIAN REVIEW"
-    });
+    await fileSubmissionAtomic(
+      db,
+      {
+        draftId: d.id,
+        submittedById: u.id,
+        submittedByName: "Mona (mona)",
+        submittedAtEt: "2026-08-02 10:00 EDT",
+        filename: "note",
+        format: "md",
+        ruleVersion: "2.0.0",
+        auditStatus: "READY FOR CLINICIAN REVIEW"
+      },
+      d.version,
+      new Date(),
+      () => ({ note: "frozen", audit: "audit" })
+    );
     // Transfer the draft away: mona owns nothing, yet her submission remains.
     await transferDraft(db, d.id, v.id, new Date());
     expect(await ownerDraftCount(db, u.id)).toBe(0);

@@ -100,12 +100,3 @@ export function computeStats(rows: SubmissionStatRow[]): UserStats {
   ];
   return { ...stats, badges };
 }
-
-/** Rolling GPA over the graded rows in the last `days` days. Null when none. */
-export function rollingGpa(rows: SubmissionStatRow[], days = 30, now = new Date()): number | null {
-  const cutoff = now.getTime() - days * 86_400_000;
-  const graded = rows.filter((r) => r.gpa !== null && r.gpa !== undefined && r.submittedAtUtc.getTime() >= cutoff);
-  if (graded.length === 0) return null;
-  const sum = graded.reduce((a, r) => a + parseFloat(r.gpa as string), 0);
-  return Math.round((sum / graded.length) * 100) / 100;
-}
